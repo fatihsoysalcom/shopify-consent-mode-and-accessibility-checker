@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Compliance & Accessibility Demo</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #333; }
+        .card { background: #f9f9f9; border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: #d9534f; font-weight: bold; }
+        button { background: #0070f3; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0051a2; }
+        /* WCAG 2.2 focus indicator example */
+        input:focus-visible, button:focus-visible {
+            outline: 3px solid #0070f3;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Shopify Pre-Consent Pixel & WCAG 2.2 Validator</h1>
+    <p>This demo illustrates how to prevent pre-consent tracking (GDPR/CCPA compliance) and ensure proper keyboard focus outlines required by WCAG 2.2.</p>
+
+    <div class="card">
+        <h2>1. Pre-Consent Pixel Simulation</h2>
+        <p>Status: <span id="pixel-status" class="fail">Blocked (Waiting for Consent)</span></p>
+        <button id="consent-btn" onclick="grantConsent()">Accept Cookies & Load Pixel</button>
+    </div>
+
+    <div class="card">
+        <h2>2. WCAG 2.2 Focus Appearance Test</h2>
+        <p>Tab through these elements to check visible focus rings (a common failure point in 66% of reviewed stores).</p>
+        <input type="text" placeholder="First interactive element" aria-label="First input">
+        <br><br>
+        <button>Second interactive element</button>
+    </div>
+
+    <script>
+        // Demonstrating safe tracking: Pixel only loads AFTER explicit user consent
+        let pixelLoaded = false;
+
+        function loadAnalyticsPixel() {
+            if (pixelLoaded) return;
+            pixelLoaded = true;
+            
+            // Simulate loading tracking pixel (e.g., Meta, Google Analytics)
+            const statusEl = document.getElementById('pixel-status');
+            statusEl.textContent = 'Loaded Safely (Post-Consent)';
+            statusEl.className = 'pass';
+            console.log("[Compliance] Analytics pixel initialized after consent confirmation.");
+        }
+
+        function grantConsent() {
+            // Save consent state and trigger delayed pixel execution
+            localStorage.setItem('user_consent', 'true');
+            loadAnalyticsPixel();
+            document.getElementById('consent-btn').disabled = true;
+            document.getElementById('consent-btn').textContent = 'Consent Granted';
+        }
+
+        // Check existing consent on load
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('user_consent') === 'true') {
+                grantConsent();
+            } else {
+                console.log("[Compliance] Tracking paused. No pre-consent pixels fired.");
+            }
+        });
+    </script>
+</body>
+</html>
